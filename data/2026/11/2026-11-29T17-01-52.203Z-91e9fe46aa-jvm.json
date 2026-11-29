@@ -1,0 +1,192 @@
+{
+  "schemaVersion": 2,
+  "runId": "2026-11-29T17-01-52.203Z-91e9fe46aa-jvm",
+  "startedAt": "2026-11-29T17:01:52.203492725Z",
+  "finishedAt": "2026-11-29T18:44:52.271272747Z",
+  "trigger": "manual",
+  "source": "bench",
+  "arcadedb": {
+    "commit": "91e9fe46aaaf66aeb2127a014dcfaf9ccb4deb4e",
+    "version": "26.12.1-SNAPSHOT",
+    "variant": "jvm",
+    "image": "arcadedb-bench:91e9fe46aaaf66aeb2127a014dcfaf9ccb4deb4e-jvm",
+    "imageDigest": "sha256:b7e4d0eec1ba4f07d375e1dd62235ac9970db8ba310ff72557711a3178f5fb72",
+    "revision": "unknown",
+    "commitDate": "2026-11-28T21:23:53Z"
+  },
+  "machine": {
+    "id": "perf-01",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "cores": 8,
+    "memGb": 63,
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "6.8.0-149-generic",
+    "governor": "performance",
+    "noTurbo": "1"
+  },
+  "config": {
+    "heap": "8g",
+    "cpuset": "0-11",
+    "memLimitGb": 16,
+    "settings": {
+      "arcadedb.server.rootPassword": "***",
+      "arcadedb.backup.enabled": "false",
+      "arcadedb.server.plugins": "PrometheusMetricsPlugin",
+      "arcadedb.network.socketTimeout": "1800000",
+      "arcadedb.server.httpQueryMaxResultRows": "8000000"
+    },
+    "benchCommit": "8916260ab96931fdbf3fd224ae41df52b2851bc4",
+    "reps": 5,
+    "warmup": 2,
+    "timeoutMin": 30,
+    "prepareTimeoutMin": 30,
+    "caseTimeoutMin": 120,
+    "seed": 42,
+    "serverCpus": "0-11",
+    "clientCpus": "12-19"
+  },
+  "complete": true,
+  "diagnostics": {
+    "correctness": {
+      "threads": 82
+    }
+  },
+  "results": [
+    {
+      "workload": "correctness",
+      "case": "vector-recall-after-churn",
+      "scale": "M",
+      "params": {},
+      "reps": 5,
+      "warmup": 2,
+      "metrics": [
+        {
+          "name": "check_s",
+          "unit": "s",
+          "better": "lower",
+          "median": 13.010931356,
+          "values": [
+            13.331377334,
+            13.010931356,
+            12.939453435,
+            13.090056212,
+            12.385888399
+          ]
+        },
+        {
+          "name": "recall_at_10",
+          "unit": "ratio",
+          "better": "higher",
+          "median": 0.9899,
+          "values": [
+            0.9915,
+            0.9881000000000001,
+            0.9878999999999999,
+            0.9964,
+            0.9899
+          ]
+        },
+        {
+          "name": "peak_rss_bytes",
+          "unit": "bytes",
+          "better": "lower",
+          "median": 8.859406336E9,
+          "values": [
+            8.856997888E9,
+            8.865890304E9,
+            8.884461568E9,
+            8.859406336E9,
+            8.856174592E9
+          ]
+        }
+      ],
+      "status": "ok",
+      "error": null,
+      "notes": {
+        "stallsWithoutDump": 5
+      }
+    },
+    {
+      "workload": "correctness",
+      "case": "index-vs-scan-count",
+      "scale": "M",
+      "params": {},
+      "reps": 5,
+      "warmup": 2,
+      "metrics": [
+        {
+          "name": "check_s",
+          "unit": "s",
+          "better": "lower",
+          "median": 313.106176419,
+          "values": [
+            313.106176419,
+            271.145454104,
+            292.161836251,
+            348.931531079,
+            378.118870402
+          ]
+        },
+        {
+          "name": "peak_rss_bytes",
+          "unit": "bytes",
+          "better": "lower",
+          "median": 9.00261888E9,
+          "values": [
+            8.992632832E9,
+            8.9977856E9,
+            9.00261888E9,
+            9.006473216E9,
+            9.012699136E9
+          ]
+        }
+      ],
+      "status": "ok",
+      "error": null,
+      "notes": {
+        "stallsWithoutDump": 8
+      }
+    },
+    {
+      "workload": "correctness",
+      "case": "count-star-vs-iterated",
+      "scale": "M",
+      "params": {},
+      "reps": 5,
+      "warmup": 2,
+      "metrics": [
+        {
+          "name": "check_s",
+          "unit": "s",
+          "better": "lower",
+          "median": 137.091433248,
+          "values": [
+            131.717370178,
+            132.805194734,
+            137.091433248,
+            144.035930143,
+            140.156859893
+          ]
+        },
+        {
+          "name": "peak_rss_bytes",
+          "unit": "bytes",
+          "better": "lower",
+          "median": 9.512501248E9,
+          "values": [
+            9.405976576E9,
+            9.648308224E9,
+            9.363255296E9,
+            9.512501248E9,
+            9.610715136E9
+          ]
+        }
+      ],
+      "status": "ok",
+      "error": null,
+      "notes": {
+        "stallsWithoutDump": 12
+      }
+    }
+  ]
+}

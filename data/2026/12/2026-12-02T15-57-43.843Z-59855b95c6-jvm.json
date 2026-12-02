@@ -1,0 +1,157 @@
+{
+  "schemaVersion": 2,
+  "runId": "2026-12-02T15-57-43.843Z-59855b95c6-jvm",
+  "startedAt": "2026-12-02T15:57:43.843297368Z",
+  "finishedAt": "2026-12-02T18:00:00.909395709Z",
+  "trigger": "manual",
+  "source": "bench",
+  "arcadedb": {
+    "commit": "59855b95c6632e0686be38e0b7ccde12e3419afb",
+    "version": "26.12.1-SNAPSHOT",
+    "variant": "jvm",
+    "image": "arcadedb-bench:59855b95c6632e0686be38e0b7ccde12e3419afb-jvm",
+    "imageDigest": "sha256:ce6d9aaa52e1c5c489f5ba45e900862cc79ffd0cdd2ec817a322ec89741910d0",
+    "revision": "unknown",
+    "commitDate": "2026-12-01T21:05:37Z"
+  },
+  "machine": {
+    "id": "perf-01",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "cores": 8,
+    "memGb": 63,
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "6.8.0-149-generic",
+    "governor": "performance",
+    "noTurbo": "1"
+  },
+  "config": {
+    "heap": "8g",
+    "cpuset": "0-11",
+    "memLimitGb": 16,
+    "settings": {
+      "arcadedb.server.rootPassword": "***",
+      "arcadedb.backup.enabled": "false",
+      "arcadedb.server.plugins": "PrometheusMetricsPlugin",
+      "arcadedb.network.socketTimeout": "1800000"
+    },
+    "benchCommit": "a2b393b30592ffeade78c3460c05771f2f429b81",
+    "reps": 5,
+    "warmup": 2,
+    "timeoutMin": 30,
+    "prepareTimeoutMin": 30,
+    "caseTimeoutMin": 120,
+    "seed": 42,
+    "serverCpus": "0-11",
+    "clientCpus": "12-19"
+  },
+  "complete": true,
+  "diagnostics": {
+    "soak": {
+      "threads": 111
+    }
+  },
+  "results": [
+    {
+      "workload": "soak",
+      "case": "mixed-2h",
+      "scale": "M",
+      "params": {},
+      "reps": 1,
+      "warmup": 0,
+      "metrics": [
+        {
+          "name": "ingest_p99_ms",
+          "unit": "ms",
+          "better": "lower",
+          "median": 737.670823,
+          "values": [
+            737.670823
+          ]
+        },
+        {
+          "name": "search_p99_ms",
+          "unit": "ms",
+          "better": "lower",
+          "median": 223.356985,
+          "values": [
+            223.356985
+          ]
+        },
+        {
+          "name": "compaction_p99_ms",
+          "unit": "ms",
+          "better": "lower",
+          "median": 31142.940156,
+          "values": [
+            31142.940156
+          ]
+        },
+        {
+          "name": "ddl_p99_ms",
+          "unit": "ms",
+          "better": "lower",
+          "median": 4273.428913,
+          "values": [
+            4273.428913
+          ]
+        },
+        {
+          "name": "timeseries_p99_ms",
+          "unit": "ms",
+          "better": "lower",
+          "median": 15.577698,
+          "values": [
+            15.577698
+          ]
+        },
+        {
+          "name": "vector_churn_p99_ms",
+          "unit": "ms",
+          "better": "lower",
+          "median": 658.700841,
+          "values": [
+            658.700841
+          ]
+        },
+        {
+          "name": "max_commit_gap_ms",
+          "unit": "ms",
+          "better": "lower",
+          "median": 2867.203904,
+          "values": [
+            2867.203904
+          ]
+        },
+        {
+          "name": "heap_floor_slope_per_hour",
+          "unit": "per_hour",
+          "better": "lower",
+          "median": 0.010049286867012687,
+          "values": [
+            0.010049286867012687
+          ]
+        },
+        {
+          "name": "thread_slope_per_hour",
+          "unit": "per_hour",
+          "better": "lower",
+          "median": -0.003421107194692116,
+          "values": [
+            -0.003421107194692116
+          ]
+        },
+        {
+          "name": "open_files_slope_per_hour",
+          "unit": "per_hour",
+          "better": "lower",
+          "median": 4.167841592369895,
+          "values": [
+            4.167841592369895
+          ]
+        }
+      ],
+      "status": "ok",
+      "error": null
+    }
+  ]
+}

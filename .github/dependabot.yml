@@ -1,0 +1,23 @@
+version: 2
+
+# Only the GitHub Actions of the Pages workflow are tracked: the Python tools use the standard library only, and
+# ECharts is loaded from cdnjs with an SRI hash in site/*.html, which Dependabot cannot update (see "Owed" in README.md).
+#
+# Same settings as ArcadeData/arcadedb: weekly on Sunday, minor and patch updates grouped into one PR, and a 3-day
+# cooldown so a release is proposed only once it has been public for three days (security updates ignore the cooldown).
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: "sunday"
+    cooldown:
+      default-days: 3
+    open-pull-requests-limit: 10
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+        update-types:
+          - "minor"
+          - "patch"

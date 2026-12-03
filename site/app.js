@@ -14,6 +14,10 @@
   var JVM_ONLY_NOTE = 'JVM only: Graphalytics runs embedded';
   var JVM_ONLY = { 'graph-analytics': true };
 
+  // Test descriptions: site/cases.json (hand-written, unlike the exported files) and the README section each links to.
+  var README_URL = 'https://github.com/ArcadeData/arcadedb-perf/blob/main/README.md';
+  var descriptions = { workloads: {} };
+
   var charts = [];
   var redraws = [];
 
@@ -33,6 +37,46 @@
       if (!r.ok) throw new Error(path + ': HTTP ' + r.status);
       return r.json();
     });
+  }
+
+  function workloadInfo(workload) {
+    var w = descriptions.workloads && descriptions.workloads[workload];
+    return w && typeof w === 'object' ? w : null;
+  }
+
+  // A case is described by name in "cases", or, when its name is built from parts (protocols: <op>-<protocol>-<n>c), by
+  // "compose": a pattern whose groups are looked up in "parts" and joined. Unknown parts give no description.
+  function caseText(workload, name) {
+    var w = workloadInfo(workload);
+    if (!w) return null;
+    if (w.cases && typeof w.cases[name] === 'string') return w.cases[name];
+    var c = w.compose;
+    if (!c || typeof c.pattern !== 'string' || !Array.isArray(c.groups)) return null;
+    var m = new RegExp(c.pattern).exec(name);
+    if (!m) return null;
+    var out = [];
+    for (var i = 0; i < c.groups.length; i++) {
+      var table = c.parts && c.parts[c.groups[i]];
+      var text = table && table[m[i + 1]];
+      if (typeof text !== 'string') return null;
+      out.push(text);
+    }
+    return out.join(' ');
+  }
+
+  // The README section of a workload: its heading is the workload name, so the GitHub anchor is the name itself.
+  function readmeLink(workload, label) {
+    var a = el('a', 'readme', label || 'More in the README');
+    a.href = README_URL + '#' + encodeURIComponent(workload);
+    a.target = '_blank';
+    a.rel = 'noopener';
+    return a;
+  }
+
+  function descPara(cls, text, workload) {
+    var p = el('p', cls, text ? text + ' ' : null);
+    p.appendChild(readmeLink(workload));
+    return p;
   }
 
   function setStatus(text, isError) {
@@ -344,6 +388,8 @@
       var nCases = w.cases.length;
       card.appendChild(el('p', 'tagline', nCases + (nCases === 1 ? ' case' : ' cases') +
         (JVM_ONLY[w.workload] ? ' - ' + JVM_ONLY_NOTE : '')));
+      var info = workloadInfo(w.workload);
+      if (info && typeof info.summary === 'string') card.appendChild(el('p', 'summary', info.summary));
       var shown = 0;
       PRIMARY.forEach(function (name) {
         var pick = pickMetric(w, name);
@@ -400,8 +446,9 @@
     return i < 0 ? SCALE_ORDER.length : i;
   }
 
-  function renderCase(sections, c) {
+  function renderCase(sections, w, c) {
     sections.appendChild(el('h2', null, c.case));
+    sections.appendChild(descPara('case-desc', caseText(w.workload, c.case), w.workload));
     var grid = el('div', 'charts');
     sections.appendChild(grid);
     c.metrics.slice().sort(function (a, b) {
@@ -462,7 +509,7 @@
       });
       if (!built[i]) {
         built[i] = true;
-        byScale[scales[i]].forEach(function (c) { renderCase(panels[i], c); });
+        byScale[scales[i]].forEach(function (c) { renderCase(panels[i], w, c); });
       }
       if (focus) tabs[i].focus();
       params.set('s', scales[i]);
@@ -505,8 +552,11 @@
   // ---- boot ----
   function boot() {
     var page = document.body.getAttribute('data-page');
-    Promise.all([getJson('index.json'), getJson('latest.json')]).then(function (res) {
+    // descriptions are optional: without them the charts still render
+    var desc = getJson('cases.json').catch(function () { return null; });
+    Promise.all([getJson('index.json'), getJson('latest.json'), desc]).then(function (res) {
       var index = res[0], latest = res[1];
+      if (res[2] && typeof res[2] === 'object' && res[2].workloads) descriptions = res[2];
       var gen = document.getElementById('generated');
       if (gen && index.generatedAt) gen.textContent = 'Data generated ' + index.generatedAt;
       if (!Array.isArray(index.workloads)) throw new Error('index.json has no workloads');
@@ -529,6 +579,12 @@
         var note = document.getElementById('note');
         note.textContent = JVM_ONLY_NOTE;
         note.hidden = false;
+      }
+      var info = workloadInfo(w.workload);
+      var about = document.getElementById('about');
+      if (about) {
+        about.appendChild(descPara('summary', info && typeof info.summary === 'string' ? info.summary : null, w.workload));
+        about.hidden = false;
       }
       setStatus('');
       renderWorkload(w);

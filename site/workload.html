@@ -3,24 +3,49 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://cdnjs.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <title>ArcadeDB Performance - workload</title>
+<link rel="icon" href="favicon.ico">
+<link rel="preload" href="assets/InterVariable.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="style.css">
 </head>
 <body data-page="workload">
-<header class="top">
-  <p class="crumb"><a href="index.html">Overview</a></p>
-  <h1 id="title">Workload</h1>
-  <p id="note" class="note" hidden></p>
-  <div id="about" hidden></div>
+<header class="site-header">
+  <div class="wrap nav">
+    <a class="logo" href="index.html" aria-label="ArcadeDB Performance home"><img src="assets/logo.png" alt="ArcadeDB" width="367" height="100"></a>
+    <nav class="nav-menu" aria-label="Main">
+      <a class="nav-link" href="index.html">Dashboard</a>
+      <a class="nav-link" href="https://github.com/ArcadeData/arcadedb-perf/blob/main/README.md#tests" target="_blank" rel="noopener">How it is measured</a>
+      <a class="nav-link" href="https://arcadedb.com/benchmarks.html" target="_blank" rel="noopener">Benchmarks</a>
+      <a class="nav-link" href="https://docs.arcadedb.com/arcadedb/" target="_blank" rel="noopener">Docs</a>
+      <a class="nav-link" href="https://github.com/ArcadeData/arcadedb-perf" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
 </header>
-<main>
+<section class="hero hero-small">
+  <div class="wrap">
+    <p class="crumb"><a href="index.html">Overview</a></p>
+    <h1 id="title">Workload</h1>
+    <p id="note" class="note" hidden></p>
+    <div id="about" class="lead" hidden></div>
+  </div>
+</section>
+<main class="wrap">
   <p id="status" class="status" role="status">Loading...</p>
   <div id="sections"></div>
   <noscript><p class="status">This dashboard needs JavaScript.</p></noscript>
 </main>
-<footer class="foot"><span id="generated"></span></footer>
+<footer class="site-footer">
+  <div class="wrap foot-inner">
+    <div class="foot-brand">
+      <img src="assets/logo-white.png" alt="ArcadeDB" width="440" height="120">
+      <p>Nightly and release benchmarks of <a href="https://arcadedb.com" target="_blank" rel="noopener">ArcadeDB</a> on a dedicated machine. The raw results and this dashboard are open: <a href="https://github.com/ArcadeData/arcadedb-perf" target="_blank" rel="noopener">ArcadeData/arcadedb-perf</a>.</p>
+    </div>
+    <p class="foot-meta"><span id="generated"></span></p>
+  </div>
+  <div class="wrap foot-bottom">Copyright 2021-2026 <a href="https://arcadedata.com" rel="nofollow">Arcade Data Ltd</a></div>
+</footer>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/echarts/5.5.0/echarts.min.js" integrity="sha384-o5uz97et3bErHvpKfD4Jz4n0JfhJDWABFuF4NP+iEEDxE1VwMWJ19QGR0lqFZnr6" crossorigin="anonymous"></script>
 <script src="app.js"></script>
 </body>

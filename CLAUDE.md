@@ -43,6 +43,10 @@ Plain JS IIFE in `app.js` (no framework, no build), `index.html` (summary cards)
 
 - Strict CSP in each HTML page: scripts only from self and cdnjs; ECharts 5.5.0 is loaded with an SRI hash — changing the
   version means recomputing the hash.
+- The look follows arcadedb.com (`ArcadeData/arcadedb-website`, `assets/css/style.css` and its `benchmarks.html`): palette,
+  header with logo, dark gradient hero, cards, dark footer. Logos, favicon and the Inter font (OFL) are copied into
+  `site/assets/`, because the CSP allows fonts and images from this origin only (`font-src 'self'`). `app.js` reads the
+  chart colours from CSS variables (`--fg`, `--muted`, `--grid`, `--jvm`, `--native`, ...): keep those names.
 - All user-visible text goes in via `textContent`, DOM nodes or ECharts options, never `innerHTML`.
 - Raw-file links go to `data/` relative when served from localhost, otherwise to the GitHub blob URL (`RAW_BASE`).
 - Test descriptions live in `site/cases.json` (hand-written, optional at runtime): per workload a `summary` and `cases`

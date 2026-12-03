@@ -51,9 +51,13 @@ opens a given tab.
 | Scale | Used by | Typical length (both variants) |
 |---|---|---|
 | `XS` | the bench's own tests and quick local checks, never published | minutes |
-| `S` | local runs and dry runs of the runner | about 1 hour |
-| `M` | the nightly, and each release (so the nightly lines get a release point) | about 3 hours |
+| `S` | the weeknight nightly (Monday to Friday), and local runs | about 3.5 hours (budget: 4 hours) |
+| `M` | the Saturday nightly, with the LDBC graph analytics and the 2-hour soak; each release (so the `M` lines get a release point) | about 12 hours (budget: 15 hours) |
 | `L` | each release only: the release benchmark | several hours |
+
+The weeknight `S` lines therefore have the most points. The `M` lines get one point a week plus the releases, and `L`
+gets the releases only. A workload page opens on `S` unless the link names another scale. Some workloads skip a scale:
+`bulk-import-csv` and `ramp` do not run at `S`, `soak` runs at `M` only, and graph analytics runs on Saturdays only.
 
 What the original workloads load at each scale (the other workloads give their sizes in [Tests](#tests)):
 
@@ -66,19 +70,22 @@ What the original workloads load at each scale (the other workloads give their s
 | | k=10 queries per repetition, checked against an exact brute-force answer | 50 | 1 k | 1 k | 1 k |
 | `fulltext` | documents of 200 words, each with a 128-dimension embedding for `hybrid` | 2 k | 50 k | 500 k | 2 M |
 | | posts of 10 tokens for the `bm25-broad-or` cases | 2 k | 100 k | 300 k | 1 M |
+| | queries per repetition (`bm25-broad-or` cases; the other cases run 1 k) | 1 k | 1 k | 500 | 250 |
 | `facet` | records | 10 k | 200 k | 2 M | 10 M |
+| | queries per repetition | 200 | 1 k | 200 | 200 |
 | `graph-analytics` | not scaled: always the LDBC Graphalytics graph `datagen-7_5-fb` (34 M edges), shown as its scale | | | | |
 
 Fixed at every scale:
 
-- **Queries per repetition**: 1,000 for `graph-oltp` and `fulltext` (the broad cases: 500 at `M`, 250 at `L`), 1,000 at `S`
-  and 200 otherwise for `facet`, and the `vector` row above.
+- **Queries per repetition**: 1,000 for `graph-oltp`; the scaled query counts are in the table above.
+
 - **Vectors** are drawn like real embeddings: 64 clusters in a 16-dimension latent space projected into 128 dimensions,
   with a little noise. Queries come from the same space and run with the engine's default search settings, so the
   `vector` charts show what a user gets out of the box. A `knn-k10` case whose `recall_at_10` falls under 0.9 is
   recorded as failed, with its numbers, so a fast but wrong index never looks like an improvement.
 - **The server under test**: one container per variant, limited to 16 GB of memory with an 8 GB heap, pinned to the
-  P-cores (see [The machine](#the-machine)). A case that runs longer than 30 minutes is recorded as timed out.
+  P-cores (see [The machine](#the-machine)). A warm-up or repetition that runs longer than 30 minutes (150 for the soak), or a case longer than 120 minutes in all,
+  is recorded as timed out.
 
 The sizes are defined in the bench sources of the ArcadeDB repository (`bench/src/main/java/com/arcadedb/bench/workload/`,
 one `*Workload` class per workload); each result file records the bench commit that produced it (`config.benchCommit`).

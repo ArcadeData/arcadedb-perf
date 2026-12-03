@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Mechanical check of the dashboard inputs: every file index.json references exists, parses and has the Exporter shape,
-and latest.json lines point at series that exist. Usage: check_site.py [dir]  (default: site/fixtures)."""
+and latest.json lines point at series that exist. On the real site (a dir holding cases.json) it also checks that every
+workload and case has a description and every workload a README section. Usage: check_site.py [dir]  (default: site/fixtures)."""
 import json
 import os
 import re
@@ -58,9 +59,32 @@ if latest:
         for k in ("last", "previous", "previousRelease"):
             if k not in e:
                 errors.append("latest.json: entry lacks %s" % k)
-expected = {"ingestion", "graph-oltp", "vector", "fulltext", "facet", "graph-analytics"}
-if index and expected != set(workloads):
-    errors.append("workloads %s != %s" % (sorted(workloads), sorted(expected)))
+descriptions = os.path.join(root, "cases.json")
+if os.path.exists(descriptions):
+    # the real site: every workload and case needs a description in cases.json and a README section to link to
+    cases = load("cases.json")
+    with open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "README.md")) as f:
+        headings = set(re.findall(r"^### (\S+)$", f.read(), re.M))
+    if index and cases:
+        for w in index["workloads"]:
+            info = cases["workloads"].get(w["workload"])
+            if not info or not info.get("summary"):
+                errors.append("cases.json: no summary for workload %s" % w["workload"])
+                continue
+            if w["workload"] not in headings:
+                errors.append("README.md: no '### %s' section for the dashboard to link to" % w["workload"])
+            compose = info.get("compose")
+            for c in w["cases"]:
+                if c["case"] in info.get("cases", {}):
+                    continue
+                m = compose and re.match(compose["pattern"], c["case"])
+                if not (m and all(m.group(i + 1) in compose["parts"].get(g, {}) for i, g in enumerate(compose["groups"]))):
+                    errors.append("cases.json: no description for %s/%s" % (w["workload"], c["case"]))
+else:
+    # the fixtures
+    expected = {"ingestion", "graph-oltp", "vector", "fulltext", "facet", "graph-analytics"}
+    if index and expected != set(workloads):
+        errors.append("workloads %s != %s" % (sorted(workloads), sorted(expected)))
 if errors:
     print("FAIL")
     print("\n".join(errors))

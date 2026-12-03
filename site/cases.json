@@ -1,0 +1,170 @@
+{
+ "workloads": {
+  "ingestion": {
+   "summary": "Loading records over HTTP: a CSV bulk import, and transactions of 500 inserts from 1 or 8 clients.",
+   "cases": {
+    "bulk-import-csv": "Times IMPORT DATABASE of a generated CSV into a fresh schemaless type; the row count is checked afterwards. Not run at S.",
+    "tx-insert-1t": "One client inserts every row, 500 INSERTs per sqlscript transaction. Latency is per 500-row transaction.",
+    "tx-insert-8t": "Same as tx-insert-1t with 8 clients in parallel, each inserting its share. Throughput is wall clock."
+   }
+  },
+  "graph-oltp": {
+   "summary": "Short read-only queries on a social graph (users, photos, FriendOf and Likes edges): the same 1,000 random users per repetition on one client, each case in Cypher and in SQL.",
+   "cases": {
+    "point-lookup-cypher": "Fetches one user by its indexed id: MATCH (u:User {id: $id}) RETURN u.id.",
+    "point-lookup-sql": "Fetches one user by its indexed id: SELECT id FROM User WHERE id = :id.",
+    "pattern-like-cypher": "Counts the friends who liked a photo the user also liked: a 4-edge Cypher MATCH closing back on the user.",
+    "pattern-like-sql": "Counts the friends who liked a photo the user also liked: the same 4-edge pattern as SQL MATCH.",
+    "hop1-cypher": "Counts the distinct friends of the user (one FriendOf hop), in Cypher.",
+    "hop1-sql": "Counts the distinct friends of the user (one FriendOf hop), in SQL with out('FriendOf').",
+    "hop2-cypher": "Counts the distinct users two FriendOf hops away, in Cypher.",
+    "hop2-sql": "Counts the distinct users two FriendOf hops away, in SQL with out('FriendOf').out('FriendOf').",
+    "hop3-cypher": "Counts the distinct users three FriendOf hops away, in Cypher. Cypher never walks a relationship twice in a path, so the count can differ from SQL.",
+    "hop3-sql": "Counts the distinct users three FriendOf hops away, in SQL with out('FriendOf').out('FriendOf').out('FriendOf')."
+   }
+  },
+  "vector": {
+   "summary": "An LSM vector index (128 dimensions, cosine) over embedding-like vectors: building it, and top-10 search checked against exact brute force.",
+   "cases": {
+    "build": "Drops and recreates the LSM_VECTOR index over every vector and times CREATE INDEX. Also records disk size and peak memory.",
+    "knn-k10": "Top-10 nearest-neighbour queries with the engine's default settings. recall_at_10 is compared with the exact answer; under 0.9 the point is marked failed."
+   }
+  },
+  "fulltext": {
+   "summary": "BM25 full-text search over 200-word documents, broad OR queries over short posts, and a hybrid text + vector query.",
+   "cases": {
+    "build": "Drops and recreates the FULL_TEXT index on the document bodies and times CREATE INDEX.",
+    "bm25-single-term": "Top 10 by BM25 score for one word taken from an existing document.",
+    "bm25-multi-term": "Top 10 by score for two words of one document joined by AND.",
+    "bm25-phrase": "Top 10 by score for a quoted two-word phrase. The index keeps no positions, so it matches like an AND.",
+    "bm25-broad-or": "An OR of 6 common tokens matching about half of the posts, top 50 by score. Each query must return 50 rows.",
+    "bm25-broad-or-filtered": "The broad OR query with AND deleted_at IS NULL (about 10% of posts are deleted). A deleted post in an answer fails the case.",
+    "hybrid": "One SQL query fusing a BM25 top 10 and a vector top 10 with reciprocal rank fusion (vector.fuse, RRF)."
+   }
+  },
+  "facet": {
+   "summary": "Faceted counts (top brands, top tags, file-size ranges) served from columnar indexes, alone and while records are inserted.",
+   "cases": {
+    "facet-query-after-load": "One client runs the facet query, alternating no filter and fileSize >= 1024, once the load has settled.",
+    "facet-under-ingest": "The same facet queries while 2 writers insert records. facet_lag_ms is how far the facets trail the inserts; ingest_records_per_s is the writers' rate."
+   }
+  },
+  "timeseries": {
+   "summary": "A time-series type (sensor tags, temperature and humidity fields): ingest by line protocol or SQL, range and hourly aggregate queries, a continuous aggregate.",
+   "cases": {
+    "ingest-line-protocol": "Writes points in batches of 500 over the InfluxDB line protocol endpoint. Latency is per batch; the point count is checked afterwards.",
+    "ingest-sql": "Writes the same points as sqlscript batches of 500 INSERT statements.",
+    "range-query": "The raw points of one random sensor over a random 1-hour window. An empty answer fails the repetition.",
+    "aggregate-query": "Hourly avg, min and max of one sensor over a random 1-hour window, with ts.timeBucket and GROUP BY.",
+    "aggregate-continuous": "Reads the hourly figures from a continuous aggregate, then measures ingest while the aggregate is maintained (ingest_points_per_s_maintained)."
+   }
+  },
+  "hybrid-rag": {
+   "summary": "Multi-tenant RAG retrieval over chunks with text, embeddings and an entity graph. Every returned row is checked against the tenant's visibility; a leak fails the case.",
+   "cases": {
+    "vector-k100-filtered": "The 400 nearest chunks filtered to the tenant's visible ones, top 100. recall_at_100 against the exact filtered answer must stay at about 0.9 or above.",
+    "fulltext-filtered": "A one-word full-text search filtered by visibility, top 50 by score.",
+    "hop2-filtered": "A Cypher walk chunk, entity, related entity, chunk, filtered by visibility; half of the walks start near hub entities.",
+    "rag-pipeline": "The whole pipeline as one operation: vector query, text query, rank fusion to 10, then the 2-hop walk from each of the 10."
+   }
+  },
+  "protocols": {
+   "summary": "The same openCypher operations over HTTP, gRPC, Bolt and PostgreSQL, with 1 and 16 clients. Each protocol's answers are checked against HTTP before timing.",
+   "cases": {},
+   "compose": {
+    "pattern": "^(.+)-(bolt|grpc|http|pg)-(\\d+)c$",
+    "groups": [
+     "op",
+     "protocol",
+     "clients"
+    ],
+    "parts": {
+     "op": {
+      "point": "Point lookup of one user by id.",
+      "hop1": "A user's friends, ordered by id.",
+      "page1000": "A page of 1,000 users from a random id.",
+      "merge500": "One transaction of UNWIND + MERGE updating 500 users.",
+      "tx10": "One transaction of 10 MERGE statements.",
+      "vector-param": "Sends 15 vectors of 768 floats as a parameter and reads them back."
+     },
+     "protocol": {
+      "http": "Over HTTP/JSON (RemoteDatabase),",
+      "grpc": "Over gRPC (plaintext),",
+      "bolt": "Over Bolt (Neo4j Java driver),",
+      "pg": "Over the PostgreSQL protocol (JDBC),"
+     },
+     "clients": {
+      "1": "one client in sequence.",
+      "16": "16 clients in parallel."
+     }
+    }
+   }
+  },
+  "mixed": {
+   "summary": "Nine threads run ingest, search, index compaction, DDL, time-series writes and vector updates at the same time for a fixed window.",
+   "cases": {
+    "mixed-phase": "Reports each loop's p99 and operation count, and max_commit_gap_ms, the longest stretch without any commit. Counts must match what was acknowledged."
+   }
+  },
+  "ha": {
+   "summary": "A 3-node Raft cluster on one host, inserts sent to the leader. After each repetition every acknowledged write must be on every node, and the nodes' content must match.",
+   "cases": {
+    "replication-lag": "One writer at 100 writes/s; the lag of a write is the time from the leader's acknowledgement until a follower shows it.",
+    "write-throughput-1w": "One client inserts one record per transaction as fast as it can for the window.",
+    "write-throughput-8w": "The same with 8 concurrent writers."
+   }
+  },
+  "ramp": {
+   "summary": "An open-loop ramp that finds the highest request rate the server sustains (the knee).",
+   "cases": {
+    "knee-point-lookup-cypher": "Point lookups from 128 clients at rising rates (100/s, +25% a step, then bisection). A step breaks on p99 > 50 ms, errors, or dropped requests. Not run at S."
+   }
+  },
+  "soak": {
+   "summary": "The mixed load for 2 hours with a steady corpus, watching for leaks. Scale M, Saturday nightly only.",
+   "cases": {
+    "mixed-2h": "Samples heap, threads and open files every 10 s. Fails if the heap floor grows over 5% an hour, or threads or open files over 10 an hour."
+   }
+  },
+  "correctness": {
+   "summary": "Checks that answers stay right after deletes and re-inserts. check_s is the time of the changes and checks; a wrong answer fails the case.",
+   "cases": {
+    "count-star-vs-iterated": "Deletes 5% of the records and inserts fewer back; count(*) must equal the expected count and a full iteration of every bucket.",
+    "index-vs-scan-count": "Rewrites 5% of the rows, then counts 4 predicates through an index and through a full scan; both must equal the client's ledger.",
+    "vector-recall-after-churn": "Replaces 10% of the vectors, then runs 1,000 top-10 queries; recall against the exact answer must stay at 0.9 or above."
+   }
+  },
+  "issues": {
+   "summary": "Guards for past performance issues of ArcadeDB: a slow query form timed against an equivalent reference form (factor), or growth with input size (exponent).",
+   "cases": {
+    "issue-12725": "Cypher IN over 100 literal strings vs the same list as a parameter. Limit: factor 3. ArcadeData/arcadedb#12725",
+    "issue-12713": "SQL DATETIME compared with a string literal vs a typed parameter. Limit: factor 2.5. ArcadeData/arcadedb#12713",
+    "issue-12281": "Value-first (5 = id) and NOT comparisons on an indexed id vs their plain forms. Limit: factor 10. ArcadeData/arcadedb#12281",
+    "issue-11963": "A unique key AND a low-selectivity tenant vs the unique key alone: the planner must pick the unique index. Limit: factor 10. ArcadeData/arcadedb#11963",
+    "issue-12522": "Cypher unlabelled node matched by an indexed uuid vs the labelled form. Limit: factor 20. ArcadeData/arcadedb#12522",
+    "issue-12141": "Cypher WITH ... ORDER BY key LIMIT 10 vs RETURN ... ORDER BY key LIMIT 10. Limit: factor 4. ArcadeData/arcadedb#12141",
+    "issue-11701": "SQL ORDER BY an indexed key LIMIT 10 over a supertype vs the same with WHERE k >= 0. Limit: factor 5. ArcadeData/arcadedb#11701",
+    "issue-11871": "SQL min() over a range with LIMIT or TIMEOUT vs without. Limit: factor 5. ArcadeData/arcadedb#11871",
+    "issue-11682": "Cypher IN $ids on an indexed key with 4k, 8k and 16k ids; time must grow linearly. Limit: exponent 1.3. ArcadeData/arcadedb#11682",
+    "issue-11700": "SQL keyset page (equality + key > after, LIMIT 100) on 3 type sizes; page time must not grow with the type. Limit: exponent 0.55. ArcadeData/arcadedb#11700"
+   }
+  },
+  "graph-analytics": {
+   "summary": "LDBC Graphalytics (official framework, Mode 1) on the datagen-7_5-fb graph, ArcadeDB embedded. processing_s excludes the load and the view build.",
+   "cases": {
+    "olap-pr": "PageRank, on an in-memory Graph Analytical View built first.",
+    "oltp-pr": "PageRank, directly on the stored records.",
+    "olap-wcc": "Weakly connected components, on an in-memory Graph Analytical View built first.",
+    "oltp-wcc": "Weakly connected components, directly on the stored records.",
+    "olap-bfs": "Breadth-first search (depth of every vertex from a source), on an in-memory Graph Analytical View built first.",
+    "oltp-bfs": "Breadth-first search (depth of every vertex from a source), directly on the stored records.",
+    "olap-lcc": "Local clustering coefficient, on an in-memory Graph Analytical View built first.",
+    "oltp-lcc": "Local clustering coefficient, directly on the stored records.",
+    "olap-cdlp": "Community detection by label propagation, on an in-memory Graph Analytical View built first.",
+    "oltp-cdlp": "Community detection by label propagation, directly on the stored records.",
+    "olap-sssp": "Single-source shortest paths over weighted edges, on an in-memory Graph Analytical View built first.",
+    "oltp-sssp": "Single-source shortest paths over weighted edges, directly on the stored records."
+   }
+  }
+ }
+}

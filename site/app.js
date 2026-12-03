@@ -307,7 +307,7 @@
     });
     return {
       animation: false,
-      textStyle: { color: fg },
+      textStyle: { color: fg, fontFamily: getComputedStyle(document.body).fontFamily },
       color: lines.map(function (l) { return variantColor(l.variant); }),
       legend: { data: legend, top: 0, textStyle: { color: fg }, icon: 'roundRect' },
       grid: { left: 8, right: 12, top: 34, bottom: 8, containLabel: true },

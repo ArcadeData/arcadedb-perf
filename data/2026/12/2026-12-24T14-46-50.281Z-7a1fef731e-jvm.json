@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 2,
+  "runId": "2026-12-24T14-46-50.281Z-7a1fef731e-jvm",
+  "startedAt": "2026-12-24T14:46:50.281066753Z",
+  "finishedAt": "2026-12-24T14:48:32.380156671Z",
+  "trigger": "manual",
+  "source": "bench",
+  "arcadedb": {
+    "commit": "7a1fef731e9152bfd37ffc662f928d5f220b917d",
+    "version": "27.1.1-SNAPSHOT",
+    "variant": "jvm",
+    "image": "arcadedb-bench:7a1fef731e9152bfd37ffc662f928d5f220b917d-jvm",
+    "imageDigest": "sha256:05378700b098e8f8c7ef4648cb16c104e5c4ab86b7d3d4a1ebc4f8bb52f151dc",
+    "revision": "unknown",
+    "commitDate": "2026-12-24T11:18:08Z"
+  },
+  "machine": {
+    "id": "perf-01",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "cores": 8,
+    "memGb": 63,
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "6.8.0-149-generic",
+    "governor": "performance",
+    "noTurbo": "1"
+  },
+  "config": {
+    "heap": "8g",
+    "cpuset": "0-11",
+    "memLimitGb": 16,
+    "settings": {
+      "arcadedb.server.rootPassword": "***",
+      "arcadedb.backup.enabled": "false",
+      "arcadedb.server.plugins": "PrometheusMetricsPlugin",
+      "arcadedb.network.socketTimeout": "1800000"
+    },
+    "benchCommit": "2f22cd4efd9701ef9438d7bb4b08159501108284",
+    "reps": 5,
+    "warmup": 2,
+    "timeoutMin": 30,
+    "prepareTimeoutMin": 30,
+    "caseTimeoutMin": 120,
+    "seed": 42,
+    "serverCpus": "0-11",
+    "clientCpus": "12-19"
+  },
+  "complete": true,
+  "diagnostics": {
+    "vector": {
+      "threads": 83
+    }
+  },
+  "results": [
+    {
+      "workload": "vector",
+      "case": "build",
+      "scale": "S",
+      "params": {},
+      "reps": 5,
+      "warmup": 2,
+      "metrics": [
+        {
+          "name": "build_s",
+          "unit": "s",
+          "better": "lower",
+          "median": 4.991305742,
+          "values": [
+            4.824506978,
+            5.135077652,
+            5.021964035,
+            4.751591897,
+            4.991305742
+          ]
+        },
+        {
+          "name": "disk_bytes",
+          "unit": "bytes",
+          "better": "lower",
+          "median": 1.21866063E8,
+          "values": [
+            1.2186606E8,
+            1.21866063E8,
+            1.21866064E8,
+            1.2186607E8,
+            1.21866034E8
+          ]
+        },
+        {
+          "name": "peak_rss_bytes",
+          "unit": "bytes",
+          "better": "lower",
+          "median": 8.806760448E9,
+          "values": [
+            8.804548608E9,
+            8.814641152E9,
+            8.806760448E9,
+            8.807079936E9,
+            8.794886144E9
+          ]
+        }
+      ],
+      "status": "ok",
+      "error": null
+    },
+    {
+      "workload": "vector",
+      "case": "knn-k10",
+      "scale": "S",
+      "params": {},
+      "reps": 5,
+      "warmup": 2,
+      "metrics": [
+        {
+          "name": "queries_per_s",
+          "unit": "queries/s",
+          "better": "higher",
+          "median": 1116.2630408532057,
+          "values": [
+            1026.824309540205,
+            1034.795057271193,
+            1145.842103441691,
+            1116.2630408532057,
+            1270.041075122334
+          ]
+        },
+        {
+          "name": "latency_p50_ms",
+          "unit": "ms",
+          "better": "lower",
+          "median": 0.848044,
+          "values": [
+            0.923675,
+            0.904361,
+            0.80914,
+            0.848044,
+            0.732237
+          ]
+        },
+        {
+          "name": "latency_p95_ms",
+          "unit": "ms",
+          "better": "lower",
+          "median": 1.352076,
+          "values": [
+            1.454864,
+            1.453191,
+            1.343805,
+            1.352076,
+            1.273806
+          ]
+        },
+        {
+          "name": "latency_p99_ms",
+          "unit": "ms",
+          "better": "lower",
+          "median": 1.547015,
+          "values": [
+            1.585064,
+            1.570437,
+            1.489215,
+            1.547015,
+            1.396057
+          ]
+        },
+        {
+          "name": "recall_at_10",
+          "unit": "ratio",
+          "better": "higher",
+          "median": 0.9927999999999999,
+          "values": [
+            0.9927999999999999,
+            0.9927999999999999,
+            0.9927999999999999,
+            0.9927999999999999,
+            0.9927999999999999
+          ]
+        }
+      ],
+      "status": "ok",
+      "error": null,
+      "histograms": [
+        "HISTFAAAASN4nC1QO1IDMQxVnrVaxSuMZwOZyQSGkpoidYpU3IsbpKbjNHQ0XIKGI/BsY+9K1tPvSQ9v153I5lPGSf9608T39UPOvwP4WXDEDYRXJ8CToh0x3ULdVM0oXIW6WLYSWY1xQmfA3L2spp7VUaPCAzlnt+pVA+7MLPscGlGcuHrUldoR6EAwzZicYw02qKxeosSeJbwSYUMvqJkvVoh65+RhCPPVle2J1+ywsE6VzMmZ5OlQI0mAUTBRjocmxDihEAGmNmefNvHyEyQVTdodumDuMQ2fmw8LzR2XlXBLSXGPRzxzfweccMEWLwx5pfvIf+KbWQtXmaz3njram2BYw+amR/2ZJZZGZYKObl0zvPFsURSHXuGpIQlnqhO+DO/AH8VcE3k=",
+        "HISTFAAAAQx4nC1QS07DQAx1XhzXdYfRNFSjopYF6pIVJ+BkiA1bVhU3QOI47DgHR+A5YaLx5z0/O57z2/VWZHiX9Yz/fkjzc/2U598V+C7ABIEqJsUIIAImah7QEm7No7XitR1Kaf3Y+zwz7L0ezm0+17l4ce/92DKwWmoJs1pRzY0ypi1cHK5aFEpnxtA0Ikxr8YOFq3Eo+4BSYRpWNWg9irGcIk1QEQCt5R/yGvKQouEnXIKbiK77sCaR3GqjQpYBK02ylLot7w32IDPhjsmIR94dyRec8IqvAcRP7JhvxOdJmS26KeMNp+i4DJOlIwfRT3hYeeaie2JbiomMaXbJ7OnYERdSF8b3eMKH4w95PBJR",
+        "HISTFAAAARt4nC1QQU7EMAx0J16v641CKaUgtCziwIEDT0C8hRMfQeIB/QHiTbyDOxfGLU3jOOPxOPbxfbkQ6T5l+8r/2aX5Xr7k5WcDPg7ADoKDQlRBC3BLNDWPOhhsRBMbo9UpYjzGOJ+sjuN0Ot3McwzWrocphqm2qOFDWJvqZOatGSLCQlUj1NUoaFWBwTUcFow7Y7RNqwlcQbobk0lXdai4qVpJH6bwMKG1yh9k8KkBSjHT+GqjGHlOS34SxODOEDc9tsUGUTR7zDaVi1jRrWcOgtga36FPgR32ek73DPe4QsETXnn+dnhA4bNKpvU5PypoXkrOb5VPn3r9CljSyqouFNuvcFYpuEUG7rh6FjvgkgUeCRU84w1Ljz/t6BJj",
+        "HISTFAAAARx4nC1QMVLDQAw8r2VZUc6KSTImGWh4QN6QgiIFFSX/4QdpaDPDDD+i4RHQ0bJysG900t7uSnf3r+dNKc1buX7t/95k+Dy/l+PPFbgssUBBkQ4QEagWgYsYrEhRq27mlUtVTd29ymhKIBBipiIUVLUZGyOwTlKM7kqpq09jiEfsUCXMplSOkHDf7qbK04muEmGVEttOtDE2sRo11mJVTFw0Qmg7GmdUhbhDW85c3IS+ylQzVpcW+XMoUg2SN2PKOwGdAm0mhYw5pEfmLAbwHW4oJ30Jrtw2eECPDgdmA47Y44nVCs94xC1PCqSXu3RYzHhH1gonxnQf0ihbdvTs5mfmENYje+6zx4FwwQs1lwa/ig+w+G7wpfgDoBgWMg==",
+        "HISTFAAAARZ4nDVQW04DMQx0nVnX64awTZeloFYI9ZND8MlJOAXijxtUggtwJs6BxAWY7EKc+DF2xk4Ob+edyOpdlpX+7Kqpr/OnPH4vwE+vaxXlgopB1BDFonjJ2b1Ws7HGxCDqYbodp3Hc1+GwL1OUsXgghqAyF4flITfXgQwzc1QvET7TeSZfybxinn1ALkXDWeeWDXCr4RAgOElWgJgZs9ogBFNucJdIYWoCzgtdpOdp47cX0BHWGmnI0IqQ/ksT04skiupmvtU8Usy/sNMtNau3hHue3WyP2lFOeq0XjG70Y6XPekVnw/9KrV2HTlnaoUdHTJCwJmNqPegnYxdp+7IZBms+7ohe7yj6RPCe3J0+sPOrvugvAogSxg=="
+      ]
+    }
+  ]
+}

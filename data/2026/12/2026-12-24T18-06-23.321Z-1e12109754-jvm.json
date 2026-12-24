@@ -1,0 +1,190 @@
+{
+  "schemaVersion": 2,
+  "runId": "2026-12-24T18-06-23.321Z-1e12109754-jvm",
+  "startedAt": "2026-12-24T18:06:23.321882755Z",
+  "finishedAt": "2026-12-24T18:08:03.462410593Z",
+  "trigger": "manual",
+  "source": "bench",
+  "arcadedb": {
+    "commit": "1e12109754c99e37f3d4f714723bb81c6f394a82",
+    "version": "27.1.1-SNAPSHOT",
+    "variant": "jvm",
+    "image": "arcadedb-bench:1e12109754c99e37f3d4f714723bb81c6f394a82-jvm",
+    "imageDigest": "sha256:14ef1da69efb7af0d003378b1cbb0d46398b218a0ffb785c2289efdb237ee636",
+    "revision": "unknown",
+    "commitDate": "2026-12-24T15:48:04Z"
+  },
+  "machine": {
+    "id": "perf-01",
+    "cpu": "13th Gen Intel(R) Core(TM) i5-13500",
+    "cores": 8,
+    "memGb": 63,
+    "os": "Ubuntu 24.04.5 LTS",
+    "kernel": "6.8.0-149-generic",
+    "governor": "performance",
+    "noTurbo": "1"
+  },
+  "config": {
+    "heap": "8g",
+    "cpuset": "0-11",
+    "memLimitGb": 16,
+    "settings": {
+      "arcadedb.server.rootPassword": "***",
+      "arcadedb.backup.enabled": "false",
+      "arcadedb.server.plugins": "PrometheusMetricsPlugin",
+      "arcadedb.network.socketTimeout": "1800000"
+    },
+    "benchCommit": "2f22cd4efd9701ef9438d7bb4b08159501108284",
+    "reps": 5,
+    "warmup": 2,
+    "timeoutMin": 30,
+    "prepareTimeoutMin": 30,
+    "caseTimeoutMin": 120,
+    "seed": 42,
+    "serverCpus": "0-11",
+    "clientCpus": "12-19"
+  },
+  "complete": true,
+  "diagnostics": {
+    "vector": {
+      "threads": 83
+    }
+  },
+  "results": [
+    {
+      "workload": "vector",
+      "case": "build",
+      "scale": "S",
+      "params": {},
+      "reps": 5,
+      "warmup": 2,
+      "metrics": [
+        {
+          "name": "build_s",
+          "unit": "s",
+          "better": "lower",
+          "median": 4.786126602,
+          "values": [
+            4.581527803,
+            4.884507259,
+            4.72786918,
+            4.786126602,
+            4.838753054
+          ]
+        },
+        {
+          "name": "disk_bytes",
+          "unit": "bytes",
+          "better": "lower",
+          "median": 1.21866034E8,
+          "values": [
+            1.21866061E8,
+            1.21866033E8,
+            1.21866034E8,
+            1.21866076E8,
+            1.21866034E8
+          ]
+        },
+        {
+          "name": "peak_rss_bytes",
+          "unit": "bytes",
+          "better": "lower",
+          "median": 8.804990976E9,
+          "values": [
+            8.808026112E9,
+            8.798625792E9,
+            8.893202432E9,
+            8.804990976E9,
+            8.793223168E9
+          ]
+        }
+      ],
+      "status": "ok",
+      "error": null
+    },
+    {
+      "workload": "vector",
+      "case": "knn-k10",
+      "scale": "S",
+      "params": {},
+      "reps": 5,
+      "warmup": 2,
+      "metrics": [
+        {
+          "name": "queries_per_s",
+          "unit": "queries/s",
+          "better": "higher",
+          "median": 1078.1961510568894,
+          "values": [
+            1008.6363387088335,
+            1066.96611027873,
+            1078.1961510568894,
+            1177.065558870945,
+            1168.051544787765
+          ]
+        },
+        {
+          "name": "latency_p50_ms",
+          "unit": "ms",
+          "better": "lower",
+          "median": 0.872109,
+          "values": [
+            0.937518,
+            0.880364,
+            0.872109,
+            0.788015,
+            0.794384
+          ]
+        },
+        {
+          "name": "latency_p95_ms",
+          "unit": "ms",
+          "better": "lower",
+          "median": 1.408909,
+          "values": [
+            1.475979,
+            1.432374,
+            1.408909,
+            1.343878,
+            1.362158
+          ]
+        },
+        {
+          "name": "latency_p99_ms",
+          "unit": "ms",
+          "better": "lower",
+          "median": 1.538084,
+          "values": [
+            1.576436,
+            1.538084,
+            1.543556,
+            1.442311,
+            1.458349
+          ]
+        },
+        {
+          "name": "recall_at_10",
+          "unit": "ratio",
+          "better": "higher",
+          "median": 0.9946,
+          "values": [
+            0.9946,
+            0.9946,
+            0.9946,
+            0.9946,
+            0.9946
+          ]
+        }
+      ],
+      "status": "ok",
+      "error": null,
+      "histograms": [
+        "HISTFAAAARl4nC1QwVHDQAyU92RxEcpxOCaEgRkePDIUwJOhOWYoIC3wpw4a4EMTlMDKjqXzSStpT9LD+2knMnzJ+pXzPeTv5/Qpb38r8B0qihGpgKCoiQpMlQ60Qh1GKVXTMnNRM9By9wVqKe5Bt7pp+L5bP8C96T5m6917HLx5m70Fr8krS8162BxT2H4K1vrco3p0apcmLcKYV5tNja+4gcWhUbVatWzL+LQwUmlXFTMqG2fbdDjGAiGNQlCBZSCOKauYjpoGkTRKHmyYfI1NwhfY4gjcYEdvixfc4gqXzH7FEwMfAxMLA4UMOi68Z2pu8o58jCQlY9nWqMkupMW6b11TE9msm1/TSUNfWXbU5N/ikQ8/A/f6O+Afwy8SVg==",
+        "HISTFAAAASZ4nC1QwU0EMQz0TrxeX9aE3N5xEhI8EQ9EDRRAWfDldS3QBlUg0cH9KYHxLo6SOI494/Hd+/kgMnzJZuX/HvL4OX/Ky+8WuMyYuKAKHuIwE+RyVFO4MdI8vBsC7ktjxEPdeo+lntpivtTqeuy9tghvTTUYWLp5Fqq2Wqs6Om93ZSrr41RtCW3H8LBIyMbP6O5mXqvRTgYNsml2YKqm+amVD1jNWDbpVWlCVGgiU4aoMINaoCZOKSQXmFANQUqKFWotKpQ80teUOyldXV3MjoIdE694T7rPgoIZLH5eZzPjHnjE65ryPTC34JZb+CTKlODJU7DNcr8yYiQHhzyRteS4d3Q28vRFR3Zf1lpcJ+WaPhN5IsIBN/x8wgPwNuCi+BjxB/0VE6A=",
+        "HISTFAAAASF4nC1RsVHEQAzUr2X9Imv8/+OAAHIChgKICKmKjA6+BTqgBlqgA3JKYHXmzpZOq9VKZ9+/Xzezw4/ta/r3hzbf1w97+d2BzwWTw9x98inkQHjI0BFB4hyZjEIlrWINojqiUHciWaMgIyJXo1eG6+xicWVkZbFkomp1FZHBcPq5yETQ5ZROeSlEQ0jXY8rBIFwzhYaRUyPlS5gICmxl9nzKcPUo1YrnzY7RhoD3DkOHZUNFPM3bJKcpWzTpCuib9OqbGSbomfVxxJEVAh0n+ZGbcdwpJ2zjOGP2G/Q+ifGKR+CtaXdCnvCAReWtp/eiQPSuH7Zl92hp+eZFNxq63e92FAowbEPlpIRqwrznWHaufqaYfuxo0b7gGV8z/gBDJRIj",
+        "HISTFAAAAQF4nDVQy03FMBB0Jpt9G7/Iz88sURRF4iMhTpwogCNHRBn0QQevBXrgSBdcaYEOYJyAbc16xrs7tpfX01kIzUvYRvsXmwqfp7fw8L0JPxEI6CBASxBRoomamZipRSlqOSVEnyy6pDK7Rvc8LkPx63EeB/fiPqUx52XyMucq5LJMsaSkyezS5yFaVHbLugZRwQB60CcIJTIxiVWXwMllYIJ0RJJIHZQ18rLYrXcNdbWcdaxIquipbpyP6rSt9J77HXocV3wCrnCOL+CWPQ9yrB+g6/P7alMteEBRoGTCKrb+J+2WEWS/WW659OK2xx0OcgHc4JlVj9gTPxq8D/gF3fATEg==",
+        "HISTFAAAAQ94nC1QO1bEMAx0xoriVbSOCSbL20fHo6Sk3oqSQ3AXbrB0tJyJnhvQ8GgZJ2s5kjKjzyR3b+frELr3sJ14iV1zX+fPcPrZgG/DiLAarwAQYdBAYwyudCaiqp5SVinOVzOtc/WSvRZaXTwtx2TudV7yUuf56GaNUC8+L6XkQkDn7IVFVjXnkm9dLaek5NTMW0zgOucuOMwoJFgWFCSKIRgaJ9TVU2BTjECGgq8Q0Q5B2YieSI8BO+BAFwnGxvNrccP0geyeRM/nkdmBtSN+Ozzj/lLfbCDVogzrgOnyoyhh16ZF4T6J1Cm8KzluvdJTJNuliWkpN2HtAQv266yJ2ISnVcUrXsh9CP4i/gE2ShO5"
+      ]
+    }
+  ]
+}

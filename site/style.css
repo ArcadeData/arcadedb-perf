@@ -19,15 +19,15 @@
   --accent: #FF6B35;
   --brand-grad: linear-gradient(135deg, #00B8A9 0%, #0066CC 100%);
 
-  --bg: #FFFFFF;
-  --bg-alt: #F5F6F7;
-  --surface: #FFFFFF;
-  --fg: #1A1D23;
-  --text: #4A5568;
+  --bg: var(--adb-color-bg, #FFFFFF);
+  --bg-alt: var(--adb-color-bg-subtle, #F5F6F7);
+  --surface: var(--adb-color-card, #FFFFFF);
+  --fg: var(--adb-color-text, #1A1D23);
+  --text: var(--adb-color-text-muted, #4A5568);
   --muted: #718096;
-  --border: #E2E8F0;
-  --border-light: #EDF2F7;
-  --grid: #EDF2F7;
+  --border: var(--adb-color-border, #E2E8F0);
+  --border-light: var(--adb-color-border-subtle, #EDF2F7);
+  --grid: var(--adb-color-border-subtle, #EDF2F7);
   --link: #0066CC;
   --link-hover: #004C99;
   --jvm: #0066CC;

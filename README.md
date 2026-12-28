@@ -443,6 +443,11 @@ A laptop run is valid data but is a different machine: its numbers must not be c
 
 ## Develop the dashboard
 
+The dashboard shares light theme backgrounds, text, and borders with [ArcadeData/design-system](https://github.com/ArcadeData/design-system).
+The navy dark theme and chart series colours stay in `site/style.css`. To refresh the shared file, run
+`../design-system/scripts/vendor.sh site` from this repository with a clean sibling checkout of the design system.
+Use `../design-system/scripts/vendor.sh site --check` to verify the copy against that checkout.
+
 ```
 ./serve-fixtures.sh          # http://localhost:8000, serves a git-ignored copy in site-preview/ with the fixtures
 python3 tools/check_site.py  # every file referenced by index.json exists and parses

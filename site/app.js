@@ -21,6 +21,15 @@
   var charts = [];
   var redraws = [];
 
+  // Draw immediately, but never cache fallback glyph widths under Inter's name.
+  var fontFamily = 'sans-serif';
+  if (document.fonts && document.body.dataset.page === 'workload') {
+    document.fonts.load('12px Inter').then(function () {
+      fontFamily = getComputedStyle(document.body).fontFamily;
+      redraws.forEach(function (draw) { draw(); });
+    }, function () { /* Keep drawing in the fallback font. */ });
+  }
+
   function css(name) {
     return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   }
@@ -307,7 +316,7 @@
     });
     return {
       animation: false,
-      textStyle: { color: fg, fontFamily: getComputedStyle(document.body).fontFamily },
+      textStyle: { color: fg, fontFamily: fontFamily },
       color: lines.map(function (l) { return variantColor(l.variant); }),
       legend: { data: legend, top: 0, textStyle: { color: fg }, icon: 'roundRect' },
       grid: { left: 8, right: 12, top: 34, bottom: 8, containLabel: true },
@@ -333,7 +342,8 @@
         type: 'value',
         min: range.min,
         max: range.max,
-        axisLabel: { color: muted, formatter: function (v) { return fmt(v); } },
+        // Give containLabel the drawing font when it measures wide tick labels such as 9,720,000,000.
+        axisLabel: { color: muted, fontFamily: fontFamily, formatter: function (v) { return fmt(v); } },
         splitLine: { lineStyle: { color: grid } }
       },
       series: seriesList

@@ -22,11 +22,15 @@
   var redraws = [];
 
   // Draw immediately, but never cache fallback glyph widths under Inter's name.
-  var fontFamily = 'sans-serif';
+  var bodyFont = getComputedStyle(document.body).fontFamily;
+  var fontFamily = bodyFont.replace(/^["']?Inter["']?,\s*/i, '');
   if (document.fonts && document.body.dataset.page === 'workload') {
     document.fonts.load('12px Inter').then(function () {
-      fontFamily = getComputedStyle(document.body).fontFamily;
-      redraws.forEach(function (draw) { draw(); });
+      fontFamily = bodyFont;
+      // Merge just the font settings so a legend selection survives the swap.
+      charts.forEach(function (chart) {
+        chart.setOption({ textStyle: { fontFamily: fontFamily }, yAxis: { axisLabel: { fontFamily: fontFamily } } });
+      });
     }, function () { /* Keep drawing in the fallback font. */ });
   }
 
@@ -148,12 +152,12 @@
   // ---- ECharts plumbing ----
   function mount(box, buildOption) {
     var chart = echarts.init(box, null, { renderer: 'canvas' });
-    charts.push(chart);
     var draw = function () {
       chart.setOption(buildOption(), true);
     };
-    redraws.push(draw);
     draw();
+    charts.push(chart);
+    redraws.push(draw);
     if (window.ResizeObserver) new ResizeObserver(function () { chart.resize(); }).observe(box);
     return chart;
   }

@@ -1,0 +1,1 @@
+{"metric":"_status","unit":null,"better":null,"lines":[{"machineId":"perf-01","variant":"jvm","points":[{"t":"2026-12-30T22:09:48Z","runAt":"2026-12-31T04:37:19.522Z","commit":"f0cbde90fff8f177ad6e882ebd334eb558e972fd","tag":null,"benchCommit":"15ba76fcdb2d993675ee47331c307f51fffefbe9","median":null,"status":"failed","runId":"2026-12-31T04-37-19.522Z-f0cbde90ff-jvm"}]}]}
